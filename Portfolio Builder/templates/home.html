@@ -1,0 +1,255 @@
+
+{% extends "base.html" %}
+
+{% block title %}Home | Portfolio Builder{% endblock %}
+
+{% block content %}
+
+<!-- ================= HERO SECTION ================= -->
+
+<section class="hero">
+
+    <div class="hero-container">
+
+        <div class="hero-content">
+
+            <h1>
+                Build Your Professional
+                Portfolio <span>Easily</span>
+            </h1>
+
+            <p>
+                Create, manage and showcase your profile and projects
+                with a modern and beautiful design.
+            </p>
+
+            <div class="hero-buttons">
+
+                <a href="{{ url_for('profile.profile') }}"
+                   class="btn btn-primary">
+
+                    <i class="fas fa-rocket"></i>
+                    Get Started
+
+                </a>
+
+                <a href="#features" class="btn btn-outline">
+
+                    <i class="fas fa-book-open"></i>
+                    Learn More
+
+                </a>
+
+            </div>
+
+        </div>
+
+
+        <div class="hero-image">
+
+            <div class="dashboard-preview">
+
+                <div class="preview-header">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+
+                <div class="preview-profile">
+
+                    <i class="fas fa-user-circle"></i>
+
+                    <div>
+                        <h3>
+                            {{ profile.full_name if profile and profile.full_name else "Ahmed" }}
+                        </h3>
+
+                        <p>
+                            {{ profile.major if profile and profile.major else "Design Home Page" }}
+                        </p>
+                    </div>
+
+                </div>
+
+                <h3>My Projects</h3>
+
+                <div class="preview-projects">
+
+                    <div>
+                        <i class="fas fa-code"></i>
+                    </div>
+
+                    <div>
+                        <i class="fas fa-chart-line"></i>
+                    </div>
+
+                    <div>
+                        <i class="fas fa-cog"></i>
+                    </div>
+
+                </div>
+
+                <p class="preview-caption">
+                    Your professional portfolio starts here!
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- ================= FEATURES SECTION ================= -->
+
+<section class="features" id="features">
+
+    <div class="section-heading">
+
+        <h2>Everything You Need</h2>
+
+        <p>
+            Create and manage your professional portfolio easily.
+        </p>
+
+    </div>
+
+
+    <div class="feature-grid">
+
+
+        <!-- Personal Profile -->
+
+        <div class="feature-card">
+
+            <div class="feature-icon blue">
+                <i class="fas fa-user"></i>
+            </div>
+
+            <h3>Personal Profile</h3>
+
+            <p>
+                Showcase your personal information, major and skills.
+            </p>
+
+            <a href="{{ url_for('profile.profile') }}">
+                Manage Profile <i class="fas fa-arrow-right"></i>
+            </a>
+
+        </div>
+
+
+        <!-- Projects Management -->
+
+        <div class="feature-card">
+
+            <div class="feature-icon purple">
+                <i class="fas fa-folder"></i>
+            </div>
+
+            <h3>Projects Management</h3>
+
+            <p>
+                Add, edit and manage your professional projects.
+            </p>
+
+            <a href="{{ url_for('projects.projects') }}">
+                Manage Projects <i class="fas fa-arrow-right"></i>
+            </a>
+
+        </div>
+
+
+        <!-- Database -->
+
+        <div class="feature-card">
+
+            <div class="feature-icon green">
+                <i class="fas fa-database"></i>
+            </div>
+
+            <h3>Database Powered</h3>
+
+            <p>
+                Your information is safely stored using SQLite.
+            </p>
+
+            <a href="{{ url_for('profile.profile') }}">
+                Get Started <i class="fas fa-arrow-right"></i>
+            </a>
+
+        </div>
+
+
+        <!-- Publish -->
+
+        <div class="feature-card">
+
+            <div class="feature-icon orange">
+                <i class="fas fa-check"></i>
+            </div>
+
+            <h3>Publish Portfolio</h3>
+
+            <p>
+                Make your portfolio ready to showcase with one click.
+            </p>
+
+            <a href="{{ url_for('publish') }}">
+                Publish Now <i class="fas fa-arrow-right"></i>
+            </a>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- ================= QUICK STATISTICS ================= -->
+
+<section class="quick-stats">
+
+    <div class="stat-item">
+
+        <i class="fas fa-user"></i>
+
+        <h3>
+            {% if profile and profile.full_name %}
+                1
+            {% else %}
+                0
+            {% endif %}
+        </h3>
+
+        <p>Personal Profile</p>
+
+    </div>
+
+
+    <div class="stat-item">
+
+        <i class="fas fa-folder-open"></i>
+
+        <h3>{{ projects|length }}</h3>
+
+        <p>Total Projects</p>
+
+    </div>
+
+
+    <div class="stat-item">
+
+        <i class="fas fa-rocket"></i>
+
+        <h3>1</h3>
+
+        <p>Portfolio System</p>
+
+    </div>
+
+</section>
+
+{% endblock %}
