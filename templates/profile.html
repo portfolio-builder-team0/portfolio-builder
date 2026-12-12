@@ -1,0 +1,162 @@
+{% extends "base.html" %}
+
+{% block title %}Profile | Portfolio Builder{% endblock %}
+
+{% macro field_error(name) %}
+    {% if errors.get(name) %}
+        <p class="field-error" id="{{ name }}-error">
+            <i class="fas fa-circle-exclamation"></i> {{ errors[name] }}
+        </p>
+    {% endif %}
+{% endmacro %}
+
+{% block content %}
+
+<!-- ================= PAGE BANNER ================= -->
+
+<section class="page-banner">
+    <div class="banner-container">
+        <div class="banner-icon"><i class="fas fa-user"></i></div>
+        <div>
+            <h1>Personal Profile</h1>
+            <p>Add and manage your personal information.</p>
+        </div>
+    </div>
+</section>
+
+
+<!-- ================= PROFILE SECTION ================= -->
+
+<section class="profile-section">
+
+    <div class="profile-layout">
+
+        <!-- =============== EDIT FORM (LEFT) =============== -->
+
+        <div class="form-card">
+
+            <div class="card-header">
+                <i class="fas fa-user-edit"></i>
+                <h2>My Information</h2>
+            </div>
+
+            {# novalidate: the server checks every field and shows the errors below each one #}
+            <form method="POST" action="{{ url_for('profile.profile') }}"
+                  class="main-form" novalidate>
+
+                <div class="form-group {{ 'has-error' if errors.get('full_name') }}">
+                    <label for="full_name">Full Name <span>*</span></label>
+                    <div class="input-icon">
+                        <i class="fas fa-user"></i>
+                        <input type="text" id="full_name" name="full_name"
+                               placeholder="Enter your full name"
+                               value="{{ form.get('full_name', '') }}"
+                               maxlength="100" required>
+                    </div>
+                    {{ field_error('full_name') }}
+                </div>
+
+                <div class="form-group {{ 'has-error' if errors.get('major') }}">
+                    <label for="major">Major <span>*</span></label>
+                    <div class="input-icon">
+                        <i class="fas fa-graduation-cap"></i>
+                        <input type="text" id="major" name="major"
+                               placeholder="e.g. Computer Science"
+                               value="{{ form.get('major', '') }}"
+                               maxlength="100" required>
+                    </div>
+                    {{ field_error('major') }}
+                </div>
+
+                <div class="form-group {{ 'has-error' if errors.get('email') }}">
+                    <label for="email">Email <span>*</span></label>
+                    <div class="input-icon">
+                        <i class="fas fa-envelope"></i>
+                        <input type="email" id="email" name="email"
+                               placeholder="name@example.com"
+                               value="{{ form.get('email', '') }}"
+                               maxlength="254" required>
+                    </div>
+                    {{ field_error('email') }}
+                </div>
+
+                <div class="form-group {{ 'has-error' if errors.get('about') }}">
+                    <label for="about">About Me <span>*</span></label>
+                    <textarea id="about" name="about" rows="5" maxlength="500"
+                              placeholder="Write a short bio about yourself..."
+                              required>{{ form.get('about', '') }}</textarea>
+                    <small class="char-counter" data-for="about">A short paragraph (max 500 characters).</small>
+                    {{ field_error('about') }}
+                </div>
+
+                <div class="form-buttons">
+                    <button type="submit" class="btn btn-primary">
+                        <i class="fas fa-save"></i>
+                        Save Information
+                    </button>
+                    <a href="{{ url_for('projects.projects') }}" class="btn btn-outline">
+                        <i class="fas fa-folder"></i>
+                        Go to Projects
+                    </a>
+                </div>
+
+            </form>
+
+        </div>
+
+
+        <!-- =============== SAVED PROFILE (RIGHT) =============== -->
+
+        <div class="preview-card">
+
+            <div class="card-header blue-header">
+                <i class="fas fa-eye"></i>
+                <h2>Saved Profile</h2>
+            </div>
+
+            <div class="profile-preview-content">
+
+                {% if profile %}
+
+                    <div class="profile-avatar"><i class="fas fa-user-circle"></i></div>
+
+                    <h2>{{ profile.full_name }}</h2>
+
+                    <div class="profile-major">
+                        <i class="fas fa-graduation-cap"></i>
+                        {{ profile.major }}
+                    </div>
+
+                    <div class="profile-email">
+                        <i class="fas fa-envelope"></i>
+                        <span>{{ profile.email }}</span>
+                    </div>
+
+                    <div class="preview-divider"></div>
+
+                    <div class="about-preview">
+                        <h3><i class="fas fa-circle-info"></i> About Me</h3>
+                        <p>{{ profile.about }}</p>
+                    </div>
+
+                {% else %}
+
+                    <div class="profile-avatar"><i class="fas fa-user"></i></div>
+
+                    <h2>No Profile Yet</h2>
+
+                    <p class="muted-text">
+                        Fill in the form and save it to see your profile here.
+                    </p>
+
+                {% endif %}
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}

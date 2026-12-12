@@ -1,0 +1,129 @@
+{% extends "base.html" %}
+
+{% block title %}Publish Portfolio | Portfolio Builder{% endblock %}
+
+{% block content %}
+
+<!-- ================= PAGE BANNER ================= -->
+
+<section class="page-banner">
+    <div class="banner-container">
+        <div class="banner-icon"><i class="fas fa-rocket"></i></div>
+        <div>
+            <h1>Publish Portfolio</h1>
+            <p>Check that your portfolio is complete, then share it with one link.</p>
+        </div>
+    </div>
+</section>
+
+
+<!-- ================= PUBLISH CARD ================= -->
+
+<section class="publish-section">
+
+    <div class="publish-card">
+
+        <div class="publish-icon">
+            <i class="fas {{ 'fa-globe' if publication else 'fa-clipboard-check' }}"></i>
+        </div>
+
+        {% if publication %}
+            <h2>Your Portfolio Is Live</h2>
+            <span class="publish-status success-status">
+                <i class="fas fa-circle-check"></i> Published
+            </span>
+        {% elif ready %}
+            <h2>Ready to Publish</h2>
+            <span class="publish-status ready-status">
+                <i class="fas fa-circle-check"></i> All checks passed
+            </span>
+        {% else %}
+            <h2>Not Ready Yet</h2>
+            <span class="publish-status pending-status">
+                <i class="fas fa-hourglass-half"></i> {{ problems|length }} item{{ '' if problems|length == 1 else 's' }} to complete
+            </span>
+        {% endif %}
+
+
+        <!-- =============== CHECKLIST =============== -->
+
+        <div class="publish-checklist">
+
+            <h3>Publishing Checklist</h3>
+
+            <div class="check-item">
+                {% if profile %}
+                    <i class="fas fa-circle-check check-success"></i>
+                    <span>Personal profile is complete</span>
+                {% else %}
+                    <i class="fas fa-circle-xmark check-error"></i>
+                    <span>Personal profile is missing</span>
+                    <a href="{{ url_for('profile.profile') }}">Complete profile</a>
+                {% endif %}
+            </div>
+
+            <div class="check-item">
+                {% if projects %}
+                    <i class="fas fa-circle-check check-success"></i>
+                    <span>{{ projects|length }} project{{ '' if projects|length == 1 else 's' }} added</span>
+                    <a href="{{ url_for('projects.projects') }}">Manage projects</a>
+                {% else %}
+                    <i class="fas fa-circle-xmark check-error"></i>
+                    <span>At least one project is required</span>
+                    <a href="{{ url_for('projects.projects') }}">Add a project</a>
+                {% endif %}
+            </div>
+
+        </div>
+
+
+        <!-- =============== ACTIONS =============== -->
+
+        {% if publication %}
+
+            {% set public_url = url_for('portfolio.public_portfolio', public_slug=publication.public_slug, _external=True) %}
+
+            <div class="public-link-box">
+                <label for="publicLink">Your public link</label>
+                <div class="public-link-row">
+                    <input type="text" id="publicLink" value="{{ public_url }}" readonly>
+                    <button type="button" class="btn btn-outline btn-small" data-copy-target="publicLink">
+                        <i class="fas fa-copy"></i> Copy
+                    </button>
+                </div>
+                <small>Published on {{ publication.published_at }} (UTC). Changes to your profile and projects appear on this page automatically.</small>
+            </div>
+
+            <div class="publish-actions">
+                <a href="{{ public_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
+                    <i class="fas fa-eye"></i>
+                    View Public Portfolio
+                </a>
+
+                <form method="POST" action="{{ url_for('portfolio.unpublish') }}"
+                      data-confirm="Unpublish your portfolio? The current public link will stop working.">
+                    <button type="submit" class="btn btn-outline">
+                        <i class="fas fa-eye-slash"></i>
+                        Unpublish
+                    </button>
+                </form>
+            </div>
+
+        {% else %}
+
+            {# The button is always shown so the checklist rules can be demonstrated:
+               the server accepts the request only when every check has passed. #}
+            <form method="POST" action="{{ url_for('portfolio.publish_post') }}">
+                <button type="submit" class="btn btn-primary publish-button">
+                    <i class="fas fa-rocket"></i>
+                    Publish My Portfolio
+                </button>
+            </form>
+
+        {% endif %}
+
+    </div>
+
+</section>
+
+{% endblock %}

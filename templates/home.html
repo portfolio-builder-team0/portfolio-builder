@@ -1,0 +1,193 @@
+{% extends "base.html" %}
+
+{% block title %}Home | Portfolio Builder{% endblock %}
+
+{% block content %}
+
+{# Decide the next step the user should take #}
+{% if not profile %}
+    {% set next_url = url_for('profile.profile') %}
+    {% set next_label = 'Create Your Profile' %}
+    {% set next_icon = 'fa-user-plus' %}
+{% elif not projects %}
+    {% set next_url = url_for('projects.add_new_project') %}
+    {% set next_label = 'Add Your First Project' %}
+    {% set next_icon = 'fa-folder-plus' %}
+{% elif not publication %}
+    {% set next_url = url_for('portfolio.publish') %}
+    {% set next_label = 'Publish Your Portfolio' %}
+    {% set next_icon = 'fa-rocket' %}
+{% else %}
+    {% set next_url = url_for('portfolio.public_portfolio', public_slug=publication.public_slug) %}
+    {% set next_label = 'View Public Portfolio' %}
+    {% set next_icon = 'fa-eye' %}
+{% endif %}
+
+<!-- ================= HERO SECTION ================= -->
+
+<section class="hero">
+
+    <div class="hero-container">
+
+        <div class="hero-content">
+
+            <h1>
+                Build Your Professional
+                Portfolio <span>Easily</span>
+            </h1>
+
+            <p>
+                Add your profile and projects, check that everything is
+                complete, then publish one link you can share with
+                employers and instructors.
+            </p>
+
+            <div class="hero-buttons">
+
+                <a href="{{ next_url }}" class="btn btn-primary">
+                    <i class="fas {{ next_icon }}"></i>
+                    {{ next_label }}
+                </a>
+
+                <a href="#how-it-works" class="btn btn-outline">
+                    <i class="fas fa-book-open"></i>
+                    How It Works
+                </a>
+
+            </div>
+
+        </div>
+
+
+        <div class="hero-image">
+
+            <div class="dashboard-preview">
+
+                <div class="preview-header">
+                    <span></span>
+                    <span></span>
+                    <span></span>
+                </div>
+
+                <div class="preview-profile">
+                    <i class="fas fa-user-circle"></i>
+                    <div>
+                        <h3>{{ profile.full_name if profile else 'Your Name' }}</h3>
+                        <p>{{ profile.major if profile else 'Your major' }}</p>
+                    </div>
+                </div>
+
+                <h3>My Projects</h3>
+
+                {% if projects %}
+                    <ul class="preview-project-list">
+                        {% for project in projects[:3] %}
+                            <li>
+                                <i class="fas fa-code"></i>
+                                <span>{{ project.name }}</span>
+                                <small>{{ project.year }}</small>
+                            </li>
+                        {% endfor %}
+                    </ul>
+                {% else %}
+                    <div class="preview-projects">
+                        <div><i class="fas fa-code"></i></div>
+                        <div><i class="fas fa-chart-line"></i></div>
+                        <div><i class="fas fa-cog"></i></div>
+                    </div>
+                {% endif %}
+
+                <p class="preview-caption">
+                    {% if publication %}
+                        <span class="badge badge-success">Published</span>
+                    {% else %}
+                        Your professional portfolio starts here!
+                    {% endif %}
+                </p>
+
+            </div>
+
+        </div>
+
+    </div>
+
+</section>
+
+
+<!-- ================= QUICK STATISTICS ================= -->
+
+<section class="quick-stats">
+
+    <div class="stat-item">
+        <i class="fas fa-user"></i>
+        <h3>{{ 'Complete' if profile else 'Missing' }}</h3>
+        <p>Personal Profile</p>
+    </div>
+
+    <div class="stat-item">
+        <i class="fas fa-folder-open"></i>
+        <h3>{{ projects|length }}</h3>
+        <p>Total Projects</p>
+    </div>
+
+    <div class="stat-item">
+        <i class="fas fa-rocket"></i>
+        <h3>{{ 'Published' if publication else 'Draft' }}</h3>
+        <p>Portfolio Status</p>
+    </div>
+
+</section>
+
+
+<!-- ================= HOW IT WORKS ================= -->
+
+<section class="features" id="how-it-works">
+
+    <div class="section-heading">
+        <h2>How It Works</h2>
+        <p>Three steps from an empty page to a shareable portfolio.</p>
+    </div>
+
+    <div class="feature-grid">
+
+        <div class="feature-card">
+            <div class="feature-icon blue"><i class="fas fa-user"></i></div>
+            <h3>1. Personal Profile</h3>
+            <p>Add your name, major, email and a short bio.</p>
+            <a href="{{ url_for('profile.profile') }}">
+                Manage Profile <i class="fas fa-arrow-right"></i>
+            </a>
+        </div>
+
+        <div class="feature-card">
+            <div class="feature-icon purple"><i class="fas fa-folder"></i></div>
+            <h3>2. Projects</h3>
+            <p>Add, edit and delete the projects you want to show.</p>
+            <a href="{{ url_for('projects.projects') }}">
+                Manage Projects <i class="fas fa-arrow-right"></i>
+            </a>
+        </div>
+
+        <div class="feature-card">
+            <div class="feature-icon orange"><i class="fas fa-clipboard-check"></i></div>
+            <h3>3. Check &amp; Publish</h3>
+            <p>The checklist confirms everything is ready, then creates your public link.</p>
+            <a href="{{ url_for('portfolio.publish') }}">
+                Open Checklist <i class="fas fa-arrow-right"></i>
+            </a>
+        </div>
+
+        <div class="feature-card">
+            <div class="feature-icon green"><i class="fas fa-database"></i></div>
+            <h3>Saved Safely</h3>
+            <p>Everything is stored in a local SQLite database and kept after a restart.</p>
+            <a href="{{ next_url }}">
+                Continue <i class="fas fa-arrow-right"></i>
+            </a>
+        </div>
+
+    </div>
+
+</section>
+
+{% endblock %}
