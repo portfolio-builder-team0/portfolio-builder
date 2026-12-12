@@ -14,12 +14,32 @@ Business operation beyond CRUD: publishing the portfolio
             last project cannot be deleted until it is unpublished.
     Rule 4  Projects belong to a profile, so the profile must exist before
             a project can be added.
+
+Who can open the link (only for a published portfolio)
+    Rule 5  The owner chooses: public (anyone with the link), code (only
+            visitors who enter the access code) or hidden (the link is kept,
+            but nobody can open it). Any other value is rejected.
+    Rule 6  A wrong access code is rejected and shows nothing of the
+            portfolio. A new code stops the old one from working.
 """
 
 import secrets
+import string
 
 import database
 from validation import validate_profile, validate_project
+
+VISIBILITY_OPTIONS = {
+    "public": "Public",
+    "code": "Private with access code",
+    "hidden": "Hidden",
+}
+
+# Letters and digits that are easy to read aloud (no 0/O or 1/I).
+ACCESS_CODE_ALPHABET = "".join(
+    ch for ch in string.ascii_uppercase + string.digits if ch not in "0O1I"
+)
+ACCESS_CODE_LENGTH = 6
 
 REQUIRED_PROFILE_FIELDS = {
     "full_name": "full name",
@@ -47,6 +67,18 @@ class RuleViolation(Exception):
 
 class NotFound(Exception):
     """The requested record does not exist."""
+
+
+class AccessCodeRequired(Exception):
+    """The portfolio is private. wrong=True means a code was given but it is wrong."""
+
+    def __init__(self, wrong=False):
+        super().__init__("Wrong access code." if wrong else "Access code required.")
+        self.wrong = wrong
+
+
+class PortfolioHidden(Exception):
+    """The owner has hidden the portfolio; nobody can open the link."""
 
 
 # ---------------------------------------------------------------- reading
@@ -85,14 +117,24 @@ def get_overview():
     }
 
 
-def get_public_portfolio(public_slug):
+def get_public_portfolio(public_slug, access_code=None):
+    """What a visitor sees. Rules 5 and 6 decide whether they may see it."""
     with database.transaction() as conn:
-        profile_id = database.get_profile_id_by_slug(conn, public_slug)
-        if profile_id is None:
-            raise NotFound("This portfolio does not exist or is no longer public.")
+        publication = database.get_publication_by_slug(conn, public_slug)
+        if publication is None:
+            raise NotFound("This portfolio does not exist or is no longer published.")
+
+        if publication["visibility"] == "hidden":
+            raise PortfolioHidden("The owner has made this portfolio private.")
+
+        if publication["visibility"] == "code":
+            if access_code is None:
+                raise AccessCodeRequired()
+            if not codes_match(access_code, publication["access_code"]):
+                raise AccessCodeRequired(wrong=True)
+
         profile = database.get_profile(conn)
         projects = database.list_projects(conn)
-        publication = database.get_publication(conn)
     return {"profile": profile, "projects": projects, "publication": publication}
 
 
@@ -179,6 +221,56 @@ def publish_portfolio():
         public_slug = secrets.token_urlsafe(8)
         database.insert_publication(conn, public_slug)
         return public_slug
+
+
+def set_visibility(visibility):
+    """Rule 5. Returns the publication after the change."""
+    if visibility not in VISIBILITY_OPTIONS:
+        raise RuleViolation("Please choose who can open your portfolio.")
+
+    with database.transaction() as conn:
+        publication = database.get_publication(conn)
+        if publication is None:
+            raise RuleViolation("Publish your portfolio first, then choose who can open it.")
+
+        access_code = None
+        if visibility == "code":
+            # Keep the current code if there is one, so people who have it keep access.
+            access_code = publication["access_code"] or new_access_code()
+
+        database.update_visibility(conn, visibility, access_code)
+        return database.get_publication(conn)
+
+
+def regenerate_access_code():
+    """Rule 6: a new code replaces the old one immediately."""
+    with database.transaction() as conn:
+        publication = database.get_publication(conn)
+        if publication is None or publication["visibility"] != "code":
+            raise RuleViolation("An access code is only used when the portfolio is private.")
+        code = new_access_code()
+        database.update_visibility(conn, "code", code)
+        return code
+
+
+def new_access_code():
+    return "".join(
+        secrets.choice(ACCESS_CODE_ALPHABET) for _ in range(ACCESS_CODE_LENGTH)
+    )
+
+
+def normalize_code(code):
+    """' k7m-4qp ' -> 'K7M4QP' so small typing differences do not matter."""
+    return "".join(ch for ch in (code or "").upper() if ch.isalnum())
+
+
+def codes_match(entered, stored):
+    if not stored:
+        return False
+    # compare_digest takes the same time for every wrong code (no timing hints).
+    return secrets.compare_digest(
+        normalize_code(entered).encode("utf-8"), stored.encode("utf-8")
+    )
 
 
 def unpublish_portfolio():

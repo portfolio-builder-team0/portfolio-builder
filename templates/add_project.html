@@ -1,67 +1,48 @@
 {% extends "base.html" %}
+{% import "_macros.html" as ui %}
 
-{% block title %}{{ 'Edit Project' if project else 'Add Project' }} | Portfolio Builder{% endblock %}
-
-{% macro field_error(name) %}
-    {% if errors.get(name) %}
-        <p class="field-error" id="{{ name }}-error">
-            <i class="fas fa-circle-exclamation"></i> {{ errors[name] }}
-        </p>
-    {% endif %}
-{% endmacro %}
+{% block title %}{{ 'Edit project' if project else 'Add project' }} | Portfolio Builder{% endblock %}
 
 {% block content %}
 
-<!-- ================= PAGE BANNER ================= -->
-
-<section class="page-banner">
-    <div class="banner-container">
-        <div class="banner-icon">
-            <i class="fas {{ 'fa-pen-to-square' if project else 'fa-folder-plus' }}"></i>
-        </div>
-        <div>
-            <h1>{{ 'Edit Project' if project else 'Add New Project' }}</h1>
-            <p>{{ 'Update your project details.' if project else 'Fill in the details of your new project.' }}</p>
-        </div>
+<section class="page-hero">
+    <span class="page-icon"><i class="fas {{ 'fa-pen-to-square' if project else 'fa-folder-plus' }}"></i></span>
+    <div>
+        <h1>{{ 'Edit project' if project else 'Add a new project' }}</h1>
+        <p>{{ 'Update the details of this project.' if project else 'Tell visitors what you built and how.' }}</p>
     </div>
 </section>
 
 
-<!-- ================= PROJECT FORM ================= -->
-
 <section class="form-section">
 
-    <div class="form-card project-form-card">
+    <div class="panel">
 
-        <div class="card-header">
+        <div class="panel-header">
             <i class="fas fa-folder-open"></i>
-            <h2>Project Details</h2>
+            <h2>Project details</h2>
         </div>
 
-        {# novalidate: the server checks every field and shows the errors below each one #}
-        <form method="POST"
-              action="{{ url_for('projects.edit_project', project_id=project.id) if project else url_for('projects.add_new_project') }}"
-              class="main-form" novalidate>
+        {# novalidate: the server checks every field and shows each error under its field #}
+        <form method="POST" class="panel-body" novalidate
+              action="{{ url_for('projects.edit_project', project_id=project.id) if project else url_for('projects.add_new_project') }}">
 
             <div class="form-group {{ 'has-error' if errors.get('name') }}">
-                <label for="name">Project Name <span>*</span></label>
+                <label for="name">Project name <span>*</span></label>
                 <div class="input-icon">
                     <i class="fas fa-heading"></i>
-                    <input type="text" id="name" name="name"
-                           placeholder="e.g. Library Loans Tracker"
-                           value="{{ form.get('name', '') }}"
-                           maxlength="100" required>
+                    <input type="text" id="name" name="name" placeholder="e.g. Library Loans Tracker"
+                           value="{{ form.get('name', '') }}" maxlength="100" required>
                 </div>
-                {{ field_error('name') }}
+                {{ ui.field_error(errors, 'name') }}
             </div>
 
             <div class="form-group {{ 'has-error' if errors.get('description') }}">
                 <label for="description">Description <span>*</span></label>
-                <textarea id="description" name="description" rows="4" maxlength="400"
-                          placeholder="What does the project do, and what was your role?"
-                          required>{{ form.get('description', '') }}</textarea>
+                <textarea id="description" name="description" rows="4" maxlength="400" required
+                          placeholder="What does the project do, and what was your role?">{{ form.get('description', '') }}</textarea>
                 <small class="char-counter" data-for="description">A short description (max 400 characters).</small>
-                {{ field_error('description') }}
+                {{ ui.field_error(errors, 'description') }}
             </div>
 
             <div class="form-row">
@@ -70,51 +51,43 @@
                     <label for="year">Year <span>*</span></label>
                     <div class="input-icon">
                         <i class="fas fa-calendar"></i>
-                        <input type="number" id="year" name="year"
-                               placeholder="{{ current_year }}"
-                               value="{{ form.get('year', '') }}"
-                               min="2000" max="{{ current_year }}" step="1" required>
+                        <input type="number" id="year" name="year" placeholder="{{ current_year }}"
+                               value="{{ form.get('year', '') }}" min="2000" max="{{ current_year }}" step="1" required>
                     </div>
-                    <small>The year you built it (2000 to {{ current_year }}).</small>
-                    {{ field_error('year') }}
+                    <small>2000 to {{ current_year }}</small>
+                    {{ ui.field_error(errors, 'year') }}
                 </div>
 
                 <div class="form-group {{ 'has-error' if errors.get('technologies') }}">
                     <label for="technologies">Technologies</label>
                     <div class="input-icon">
                         <i class="fas fa-layer-group"></i>
-                        <input type="text" id="technologies" name="technologies"
-                               placeholder="Python, Flask, SQLite"
-                               value="{{ form.get('technologies', '') }}"
-                               maxlength="150">
+                        <input type="text" id="technologies" name="technologies" placeholder="Python, Flask, SQLite"
+                               value="{{ form.get('technologies', '') }}" maxlength="150">
                     </div>
                     <small>Optional. Separate them with commas.</small>
-                    {{ field_error('technologies') }}
+                    {{ ui.field_error(errors, 'technologies') }}
                 </div>
 
             </div>
 
             <div class="form-group {{ 'has-error' if errors.get('link') }}">
-                <label for="link">Project Link</label>
+                <label for="link">Project link</label>
                 <div class="input-icon">
                     <i class="fas fa-link"></i>
-                    <input type="url" id="link" name="link"
-                           placeholder="https://github.com/your-project"
-                           value="{{ form.get('link', '') }}"
-                           maxlength="2048">
+                    <input type="url" id="link" name="link" placeholder="https://github.com/you/project"
+                           value="{{ form.get('link', '') }}" maxlength="2048">
                 </div>
                 <small>Optional: GitHub repository, live demo, etc.</small>
-                {{ field_error('link') }}
+                {{ ui.field_error(errors, 'link') }}
             </div>
 
             <div class="form-buttons">
                 <button type="submit" class="btn btn-primary">
-                    <i class="fas fa-save"></i>
-                    {{ 'Update Project' if project else 'Save Project' }}
+                    <i class="fas fa-floppy-disk"></i> {{ 'Update project' if project else 'Save project' }}
                 </button>
                 <a href="{{ url_for('projects.projects') }}" class="btn btn-outline">
-                    <i class="fas fa-arrow-left"></i>
-                    Back
+                    <i class="fas fa-arrow-left"></i> Back
                 </a>
             </div>
 

@@ -2,7 +2,8 @@
 
 A Flask web application that helps a student build a professional portfolio
 (profile and projects), checks that it is complete, and publishes it as one
-shareable public link.
+shareable link. The owner decides who can open the link: **everyone**, **only
+people with an access code**, or **nobody for now** (hidden).
 
 **COMP 417 – Enterprise Application Development · Mini-Project (Web track)**
 Python · Flask · Jinja · SQLite (Python DB-API `sqlite3`)
@@ -29,6 +30,7 @@ one tidy page they can update and share.
 | 4 | The portfolio is published only when it is complete. | Publish page with an empty database: rejected. |
 | 5 | A complete portfolio gets a public link that shows its profile and projects. | Publish, then open the link. |
 | 6 | The data is kept after the app is restarted. | Stop the server (`Ctrl+C`), start it again. |
+| 7 | The owner controls who can open the link: public, private with an access code, or hidden. | Publish page → *Who can open the link?* → open the link in another browser. |
 
 ---
 
@@ -39,7 +41,7 @@ one tidy page they can update and share.
 | Two related entities with PK and FK | `profile` 1 → many `projects` (`projects.profile_id` FK). Defined in `models.py`. |
 | One complete CRUD workflow | Projects: create, read, update and delete (`projects_routes.py`). |
 | Persistent results after restart | SQLite file `portfolio.db`. |
-| Business operation beyond CRUD | **Publish portfolio** with its rules (section 7), in `business_logic.py`. |
+| Business operation beyond CRUD | **Publish portfolio** and **control who can open it** (rules R1–R6, section 7), in `business_logic.py`. |
 | Validation and errors | `validation.py` checks required fields, lengths, email, URL, **type** (year is a whole number) and **range** (year 2000 to this year). Missing records give a "not found" message. A database failure shows a safe error page. |
 | Commit and rollback | `database.transaction()` commits on success and rolls back on any failure. Each business operation is one transaction. |
 | Layered solution | Interface (`*_routes.py`, `templates/`), rules (`business_logic.py`, `validation.py`), persistence (`database.py`, `models.py`). See section 8. |
@@ -55,7 +57,8 @@ The app has one owner and runs locally.
 
 * **Python 3.11** (tested). Also tested with Python 3.13.
 * The packages in `requirements.txt` (Flask 3.1.3, tested).
-* No internet connection is needed to run the app. The icons are stored in `static/vendor/`.
+* No internet connection is needed to run the app. The icons (Font Awesome Free) and
+  the font (Plus Jakarta Sans) are stored in `static/vendor/` with their licences.
 
 ---
 
@@ -133,16 +136,24 @@ The command `flask --app app run` also works. Add `--debug` while developing.
 
 ## 6. Core usage
 
-1. **Profile**: enter full name, major, email and a short bio, then *Save Information*.
-2. **Projects**: *Add Project* (name, description, year, technologies, link).
+1. **Profile**: enter full name, major, email and a short bio, then *Save profile*.
+2. **Projects**: *Add project* (name, description, year, technologies, link).
    Each card has *Edit* and *Delete* (delete asks for confirmation).
-3. **Publish**: the checklist shows what is missing. *Publish My Portfolio* creates
-   the public link. *Copy* copies it; *View Public Portfolio* opens it.
-4. **Unpublish** removes the public link. Publishing again creates a new one.
+3. **Publish**: the checklist shows what is missing. *Publish my portfolio* creates
+   the link (public at first). *Copy* copies it; *Open my link* opens it.
+4. **Who can open the link?** Choose one and press *Save choice*:
+   * **Public** – anyone with the link.
+   * **Private with a code** – a 6-character access code appears (for example
+     `K7M4QP`). Send the link and the code to the people you choose. *New code*
+     replaces it, and the old code stops working.
+   * **Hidden** – the link is kept, but visitors see "This portfolio is private
+     right now". Choose *Public* again to reopen the same link.
+5. **Unpublish & delete link** removes the link completely. Publishing again
+   creates a new one.
 
 ---
 
-## 7. Business operation: publish the portfolio
+## 7. Business operation: publish and share the portfolio
 
 | Rule | Accepted case | Rejected case (rule violation) |
 |------|---------------|--------------------------------|
@@ -150,6 +161,8 @@ The command `flask --app app run` also works. Add `--debug` while developing.
 | **R2** Publishing again keeps the same link. | *Publish* twice → same link. | – |
 | **R3** A published portfolio must keep at least one project. | Two projects, published → delete one → deleted. | One project, published → *Delete* → "Your portfolio is published and must keep at least one project…". The project stays. |
 | **R4** A project belongs to a profile, so the profile must exist first. | Profile saved → add project → saved. | No profile → *Add Project* → sent to the profile page with "Please create your profile before adding projects." |
+| **R5** Only a published portfolio can change who opens it, and only to *public*, *code* or *hidden*. | Published → choose *Private with a code* → code created and shown. | Not published, or any other value → "Publish your portfolio first…" / "Please choose who can open your portfolio." |
+| **R6** A private link opens only with the right access code; a new code cancels the old one. | Visitor enters the code (upper or lower case, spaces ignored) → portfolio shown. | Wrong or old code → "That code is not correct" (HTTP 403) and nothing of the portfolio is shown. Hidden link → "This portfolio is private right now" (403). |
 | **Unpublish** | Published → *Unpublish* → the old link now shows "Page not found" (404). | Not published → "Your portfolio is not published." |
 
 **Demo script (about 3 minutes, starts from an empty database):**
@@ -161,8 +174,12 @@ The command `flask --app app run` also works. Add `--debug` while developing.
 5. Add a project with year `1995` → error under the field. Use `2025` → saved.
 6. *Publish* → **accepted**: a public link appears. Open it.
 7. Delete the only project → **rejected** (R3). Edit the project → updated on the public page.
-8. *Unpublish* → the old link shows 404. Now the project can be deleted.
-9. Stop the server (`Ctrl+C`) and start it again → the data is still there.
+8. Choose **Private with a code** → *Save choice*. Open the link in a private
+   browser window: enter `WRONG1` → **rejected** (R6). Enter the real code → **accepted**.
+9. *New code* → the old code is now rejected. Choose **Hidden** → the link shows
+   "private right now". Choose **Public** → it opens again.
+10. *Unpublish & delete link* → the old link shows 404. Now the project can be deleted.
+11. Stop the server (`Ctrl+C`) and start it again → the data is still there.
 
 To show a full portfolio quickly instead, run `python seed.py --reset`.
 
@@ -196,6 +213,22 @@ To show a full portfolio quickly instead, run `python seed.py --reset`.
   log only.
 * **Unknown pages and links** → friendly 404 page.
 
+**Routes**
+
+| Method | URL | What it does |
+|--------|-----|--------------|
+| GET | `/` | Home page with the portfolio status |
+| GET, POST | `/profile` | Show / save the profile |
+| GET | `/projects` | List projects |
+| GET, POST | `/projects/add` | Add a project |
+| GET, POST | `/projects/edit/<id>` | Edit a project |
+| POST | `/projects/delete/<id>` | Delete a project |
+| GET, POST | `/publish` | Checklist / publish |
+| POST | `/publish/visibility` | Public, private with a code, or hidden |
+| POST | `/publish/new-code` | Replace the access code |
+| POST | `/unpublish` | Delete the link |
+| GET, POST | `/portfolio/<slug>` | The visitor's page (POST sends the access code) |
+
 ---
 
 ## 10. Security
@@ -209,6 +242,13 @@ To show a full portfolio quickly instead, run `python seed.py --reset`.
 * **Safe links** – project links must start with `http://` or `https://`
   (blocks `javascript:` links). External links use `rel="noopener noreferrer"`.
 * **Unguessable public links** – `secrets.token_urlsafe()`.
+* **Access codes** – 6 characters chosen with `secrets` from 32 easy-to-read
+  letters and digits (about one billion combinations). Visitors send the code with
+  POST, so it never appears in the address bar or browser history, and it is
+  compared with `secrets.compare_digest`. A wrong code shows nothing of the
+  portfolio. The code is stored as text because the owner must be able to read it
+  and share it: it is a share code, not an account password. A real deployment
+  would also limit the number of attempts.
 * **No secrets in the code** – `SECRET_KEY` comes from the environment variable
   `PORTFOLIO_SECRET_KEY`. If it is not set, a random key is generated at start-up.
 * **Debugger off by default** – it is only enabled when `FLASK_DEBUG=1`. The app
@@ -234,9 +274,9 @@ python test_business_logic.py
 ```
 
 They use a temporary database, so `portfolio.db` is not changed. They cover the
-validation rules, the full CRUD workflow, rules R1–R4 (accepted and rejected),
-rollback after a failure, a simulated database failure, POST-only changes,
-HTML escaping and persistence after restarting the app.
+validation rules, the full CRUD workflow, rules R1–R6 (accepted and rejected),
+the private and hidden links, rollback after a failure, a simulated database
+failure, POST-only changes, HTML escaping and persistence after restarting the app.
 
 ---
 
@@ -258,7 +298,7 @@ PowerShell example: `$env:PORTFOLIO_SECRET_KEY = "put-a-long-random-value-here"`
 Portfolio_Builder/
 ├── app.py                 create_app(), blueprints, error pages
 ├── config.py              settings from environment variables
-├── portfolio_routes.py    home, publish, unpublish, public portfolio
+├── portfolio_routes.py    home, publish, visibility, access code, public link
 ├── profile_routes.py      profile form
 ├── projects_routes.py     project CRUD
 ├── business_logic.py      business rules and transactions
@@ -269,9 +309,10 @@ Portfolio_Builder/
 ├── test_validation.py     validation checks
 ├── test_business_logic.py rules, transactions and routes checks
 ├── requirements.txt
-├── templates/             base.html, home, profile, projects, add_project,
-│                          publish, public_portfolio, error
-├── static/                css/, js/, vendor/fontawesome/
+├── templates/             base.html, _macros.html, home, profile, projects,
+│                          add_project, publish, public_portfolio,
+│                          portfolio_private, error
+├── static/                css/, js/, vendor/ (icons and font, stored locally)
 ├── docs/                  architecture.png, data_model.png
 └── TEAM_STATEMENT.md      team members and contributions
 ```

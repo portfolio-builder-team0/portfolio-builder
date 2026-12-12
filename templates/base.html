@@ -7,15 +7,12 @@
 
     <title>{% block title %}Portfolio Builder{% endblock %}</title>
 
-    <!-- CSS files -->
+    <!-- Font and icons are stored in static/vendor, so the site also works offline -->
+    <link rel="stylesheet" href="{{ url_for('static', filename='vendor/plus-jakarta-sans/font.css') }}">
+    <link rel="stylesheet" href="{{ url_for('static', filename='vendor/fontawesome/css/all.min.css') }}">
+
     <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
     <link rel="stylesheet" href="{{ url_for('static', filename='css/components.css') }}">
-
-    <!-- Font Awesome icons, stored locally so the demo also works offline -->
-    <link rel="stylesheet"
-          href="{{ url_for('static', filename='vendor/fontawesome/css/all.min.css') }}">
-
-    {% block extra_css %}{% endblock %}
 </head>
 
 <body>
@@ -24,46 +21,32 @@
 
     {% block navbar %}
     {% set endpoint = request.endpoint or '' %}
-    <header class="navbar">
+    <header class="site-header">
+        <nav class="nav-pill" aria-label="Main">
 
-        <div class="nav-container">
-
-            <a href="{{ url_for('portfolio.home') }}" class="logo">
-                <i class="fas fa-briefcase"></i>
-                <span>Portfolio <b>Builder</b></span>
+            <a href="{{ url_for('portfolio.home') }}" class="brand">
+                <span class="brand-mark"><i class="fas fa-briefcase"></i></span>
+                <span>portfolio<span class="brand-accent">builder</span></span>
             </a>
 
             <button class="menu-toggle" id="menuToggle" type="button"
-                    aria-label="Toggle navigation" aria-expanded="false">
+                    aria-label="Open menu" aria-expanded="false" aria-controls="navMenu">
                 <i class="fas fa-bars"></i>
             </button>
 
-            <nav class="nav-menu" id="navMenu">
-
+            <div class="nav-menu" id="navMenu">
                 <a href="{{ url_for('portfolio.home') }}"
-                   class="{% if endpoint == 'portfolio.home' %}active{% endif %}">
-                    <i class="fas fa-home"></i> Home
-                </a>
-
+                   class="{{ 'active' if endpoint == 'portfolio.home' }}">Home</a>
                 <a href="{{ url_for('profile.profile') }}"
-                   class="{% if endpoint == 'profile.profile' %}active{% endif %}">
-                    <i class="fas fa-user"></i> Profile
-                </a>
-
+                   class="{{ 'active' if endpoint == 'profile.profile' }}">Profile</a>
                 <a href="{{ url_for('projects.projects') }}"
-                   class="{% if endpoint.startswith('projects.') %}active{% endif %}">
-                    <i class="fas fa-folder"></i> Projects
+                   class="{{ 'active' if endpoint.startswith('projects.') }}">Projects</a>
+                <a href="{{ url_for('portfolio.publish') }}" class="nav-cta">
+                    <i class="fas fa-rocket"></i>Publish
                 </a>
+            </div>
 
-                <a href="{{ url_for('portfolio.publish') }}"
-                   class="{% if endpoint in ['portfolio.publish', 'portfolio.publish_post'] %}active{% endif %}">
-                    <i class="fas fa-rocket"></i> Publish
-                </a>
-
-            </nav>
-
-        </div>
-
+        </nav>
     </header>
     {% endblock %}
 
@@ -79,9 +62,7 @@
                     <i class="fas {{ 'fa-circle-check' if category == 'success' else 'fa-circle-exclamation' }}"></i>
                     {{ message }}
                 </span>
-                <button type="button" class="close-alert" aria-label="Close message">
-                    &times;
-                </button>
+                <button type="button" class="close-alert" aria-label="Close message">&times;</button>
             </div>
         {% endfor %}
     </div>
@@ -99,38 +80,20 @@
     <!-- ================= FOOTER ================= -->
 
     {% block footer %}
-    <footer class="footer">
-
-        <div class="footer-container">
-
-            <div class="footer-brand">
-                <h3>
-                    <i class="fas fa-briefcase"></i>
-                    Portfolio <span>Builder</span>
-                </h3>
-                <p>Turn your ideas into a professional portfolio.</p>
-            </div>
-
-            <div class="footer-links">
-                <a href="{{ url_for('portfolio.home') }}">Home</a>
+    <footer class="site-footer">
+        <div class="footer-bar">
+            <span><b>portfoliobuilder</b> &middot; COMP 417 Mini-Project &middot; &copy; <span class="current-year">2026</span></span>
+            <span class="footer-links">
                 <a href="{{ url_for('profile.profile') }}">Profile</a>
                 <a href="{{ url_for('projects.projects') }}">Projects</a>
                 <a href="{{ url_for('portfolio.publish') }}">Publish</a>
-            </div>
-
+            </span>
         </div>
-
-        <div class="footer-bottom">
-            <p>&copy; <span class="current-year">2026</span> Portfolio Builder &middot; COMP 417 Mini-Project</p>
-        </div>
-
     </footer>
     {% endblock %}
 
 
-    <!-- JavaScript -->
     <script src="{{ url_for('static', filename='js/main.js') }}"></script>
-    {% block extra_js %}{% endblock %}
 
 </body>
 

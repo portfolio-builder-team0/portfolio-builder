@@ -10,7 +10,10 @@ Entities and relationships
 * projects              Main CRUD entity. Every project belongs to the profile
                         through the foreign key profile_id.
 * published_portfolios  Created by the "publish" business operation. It stores
-                        the random public link (public_slug) for the profile.
+                        the random link (public_slug) and who may open it:
+                          public  anyone with the link
+                          code    only visitors who enter the access code
+                          hidden  the link is kept, but nobody can open it
 
 The tables are created by database.init_db(). Run `python seed.py --reset`
 to rebuild them with synthetic sample data.
@@ -44,7 +47,11 @@ CREATE TABLE IF NOT EXISTS published_portfolios (
     profile_id   INTEGER NOT NULL UNIQUE
                  REFERENCES profile(id) ON DELETE CASCADE,
     public_slug  TEXT    NOT NULL UNIQUE,
-    published_at TEXT    NOT NULL DEFAULT CURRENT_TIMESTAMP
+    visibility   TEXT    NOT NULL DEFAULT 'public'
+                 CHECK (visibility IN ('public', 'code', 'hidden')),
+    access_code  TEXT,
+    published_at TEXT    NOT NULL DEFAULT CURRENT_TIMESTAMP,
+    CHECK (visibility <> 'code' OR access_code IS NOT NULL)
 );
 """
 

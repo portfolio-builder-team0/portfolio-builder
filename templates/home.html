@@ -1,189 +1,133 @@
 {% extends "base.html" %}
+{% import "_macros.html" as ui %}
 
 {% block title %}Home | Portfolio Builder{% endblock %}
 
 {% block content %}
 
-{# Decide the next step the user should take #}
+{# The main button always points to the next step the user should take #}
 {% if not profile %}
-    {% set next_url = url_for('profile.profile') %}
-    {% set next_label = 'Create Your Profile' %}
-    {% set next_icon = 'fa-user-plus' %}
+    {% set next_url, next_label = url_for('profile.profile'), 'Start my portfolio' %}
 {% elif not projects %}
-    {% set next_url = url_for('projects.add_new_project') %}
-    {% set next_label = 'Add Your First Project' %}
-    {% set next_icon = 'fa-folder-plus' %}
+    {% set next_url, next_label = url_for('projects.add_new_project'), 'Add my first project' %}
 {% elif not publication %}
-    {% set next_url = url_for('portfolio.publish') %}
-    {% set next_label = 'Publish Your Portfolio' %}
-    {% set next_icon = 'fa-rocket' %}
+    {% set next_url, next_label = url_for('portfolio.publish'), 'Publish my portfolio' %}
 {% else %}
-    {% set next_url = url_for('portfolio.public_portfolio', public_slug=publication.public_slug) %}
-    {% set next_label = 'View Public Portfolio' %}
-    {% set next_icon = 'fa-eye' %}
+    {% set next_url, next_label = url_for('portfolio.publish'), 'Share my portfolio' %}
 {% endif %}
 
-<!-- ================= HERO SECTION ================= -->
+
+<!-- ================= HERO ================= -->
 
 <section class="hero">
-
-    <div class="hero-container">
-
-        <div class="hero-content">
-
-            <h1>
-                Build Your Professional
-                Portfolio <span>Easily</span>
-            </h1>
-
-            <p>
-                Add your profile and projects, check that everything is
-                complete, then publish one link you can share with
-                employers and instructors.
-            </p>
-
-            <div class="hero-buttons">
-
-                <a href="{{ next_url }}" class="btn btn-primary">
-                    <i class="fas {{ next_icon }}"></i>
-                    {{ next_label }}
-                </a>
-
-                <a href="#how-it-works" class="btn btn-outline">
-                    <i class="fas fa-book-open"></i>
-                    How It Works
-                </a>
-
-            </div>
-
-        </div>
-
-
-        <div class="hero-image">
-
-            <div class="dashboard-preview">
-
-                <div class="preview-header">
-                    <span></span>
-                    <span></span>
-                    <span></span>
-                </div>
-
-                <div class="preview-profile">
-                    <i class="fas fa-user-circle"></i>
-                    <div>
-                        <h3>{{ profile.full_name if profile else 'Your Name' }}</h3>
-                        <p>{{ profile.major if profile else 'Your major' }}</p>
-                    </div>
-                </div>
-
-                <h3>My Projects</h3>
-
-                {% if projects %}
-                    <ul class="preview-project-list">
-                        {% for project in projects[:3] %}
-                            <li>
-                                <i class="fas fa-code"></i>
-                                <span>{{ project.name }}</span>
-                                <small>{{ project.year }}</small>
-                            </li>
-                        {% endfor %}
-                    </ul>
-                {% else %}
-                    <div class="preview-projects">
-                        <div><i class="fas fa-code"></i></div>
-                        <div><i class="fas fa-chart-line"></i></div>
-                        <div><i class="fas fa-cog"></i></div>
-                    </div>
-                {% endif %}
-
-                <p class="preview-caption">
-                    {% if publication %}
-                        <span class="badge badge-success">Published</span>
-                    {% else %}
-                        Your professional portfolio starts here!
-                    {% endif %}
-                </p>
-
-            </div>
-
-        </div>
-
+    <p class="eyebrow"><span class="badge badge-mint">3 steps &middot; 1 shareable link</span></p>
+    <h1>Show what you&rsquo;ve <span>built.</span></h1>
+    <p>
+        Collect your profile and projects in one friendly place, check that
+        nothing is missing, and share your portfolio with a single link.
+    </p>
+    <div class="hero-actions">
+        <a href="{{ next_url }}" class="btn btn-primary btn-large">{{ next_label }}</a>
+        <a href="#how-it-works" class="btn btn-light btn-large">How it works</a>
     </div>
+</section>
+
+
+<!-- ================= PREVIEW CARDS (real data when it exists) ================= -->
+
+<section class="stack-cards" aria-label="Portfolio preview">
+
+    {% set first = projects[0] if projects else none %}
+    {% set second = projects[1] if projects|length > 1 else none %}
+
+    <article class="float-card tilt-left">
+        {{ ui.project_tile(0) }}
+        <h3 style="margin-top: 16px">{{ first.name if first else 'Your first project' }}</h3>
+        <p>{{ first.description|truncate(70) if first else 'Add a project with its year, technologies and link.' }}</p>
+        <span class="badge badge-peach">{{ first.year if first else 'Year' }}</span>
+    </article>
+
+    <article class="float-card raise">
+        <div class="person">
+            <span class="avatar">{{ ui.initials(profile.full_name if profile else 'Your Name') }}</span>
+            <div>
+                <h3 style="margin: 0">{{ profile.full_name if profile else 'Your name' }}</h3>
+                <p class="muted-text">{{ profile.major if profile else 'Your major' }}</p>
+            </div>
+        </div>
+        <p>{{ profile.about|truncate(90) if profile else 'A short bio tells visitors who you are and what you enjoy building.' }}</p>
+        {{ ui.status_badge(publication) }}
+    </article>
+
+    <article class="float-card tilt-right">
+        {{ ui.project_tile(1) }}
+        <h3 style="margin-top: 16px">{{ second.name if second else 'Another project' }}</h3>
+        <p>{{ second.description|truncate(70) if second else 'Show the work you are proud of.' }}</p>
+        <span class="badge badge-sky">{{ second.year if second else 'Year' }}</span>
+    </article>
 
 </section>
 
 
-<!-- ================= QUICK STATISTICS ================= -->
+<!-- ================= STATUS TILES ================= -->
 
-<section class="quick-stats">
+<section class="container">
+    <div class="stat-tiles">
 
-    <div class="stat-item">
-        <i class="fas fa-user"></i>
-        <h3>{{ 'Complete' if profile else 'Missing' }}</h3>
-        <p>Personal Profile</p>
+        <div class="stat-tile mint">
+            <p class="stat-value">{{ 'Complete' if profile else 'Missing' }}</p>
+            <p class="stat-label">Personal profile</p>
+        </div>
+
+        <div class="stat-tile peach">
+            <p class="stat-value">{{ projects|length }} project{{ '' if projects|length == 1 else 's' }}</p>
+            <p class="stat-label">Added so far</p>
+        </div>
+
+        <div class="stat-tile sky">
+            <p class="stat-value">
+                {% if not publication %}Draft
+                {% elif publication.visibility == 'public' %}Public
+                {% elif publication.visibility == 'code' %}Private
+                {% else %}Hidden{% endif %}
+            </p>
+            <p class="stat-label">Who can see it</p>
+        </div>
+
     </div>
-
-    <div class="stat-item">
-        <i class="fas fa-folder-open"></i>
-        <h3>{{ projects|length }}</h3>
-        <p>Total Projects</p>
-    </div>
-
-    <div class="stat-item">
-        <i class="fas fa-rocket"></i>
-        <h3>{{ 'Published' if publication else 'Draft' }}</h3>
-        <p>Portfolio Status</p>
-    </div>
-
 </section>
 
 
 <!-- ================= HOW IT WORKS ================= -->
 
-<section class="features" id="how-it-works">
+<section class="container" id="how-it-works">
 
-    <div class="section-heading">
-        <h2>How It Works</h2>
-        <p>Three steps from an empty page to a shareable portfolio.</p>
+    <div class="section-title">
+        <h2>How it works</h2>
+        <p>From an empty page to a shareable portfolio.</p>
     </div>
 
-    <div class="feature-grid">
+    <div class="steps">
 
-        <div class="feature-card">
-            <div class="feature-icon blue"><i class="fas fa-user"></i></div>
-            <h3>1. Personal Profile</h3>
-            <p>Add your name, major, email and a short bio.</p>
-            <a href="{{ url_for('profile.profile') }}">
-                Manage Profile <i class="fas fa-arrow-right"></i>
-            </a>
+        <div class="step-card">
+            <span class="step-num tint-lavender">1</span>
+            <h3>Tell us about you</h3>
+            <p>Your name, major, email and a short bio.</p>
+            <a href="{{ url_for('profile.profile') }}">Open profile <i class="fas fa-arrow-right"></i></a>
         </div>
 
-        <div class="feature-card">
-            <div class="feature-icon purple"><i class="fas fa-folder"></i></div>
-            <h3>2. Projects</h3>
-            <p>Add, edit and delete the projects you want to show.</p>
-            <a href="{{ url_for('projects.projects') }}">
-                Manage Projects <i class="fas fa-arrow-right"></i>
-            </a>
+        <div class="step-card">
+            <span class="step-num tint-peach">2</span>
+            <h3>Add your projects</h3>
+            <p>Add, edit or remove projects any time.</p>
+            <a href="{{ url_for('projects.projects') }}">Open projects <i class="fas fa-arrow-right"></i></a>
         </div>
 
-        <div class="feature-card">
-            <div class="feature-icon orange"><i class="fas fa-clipboard-check"></i></div>
-            <h3>3. Check &amp; Publish</h3>
-            <p>The checklist confirms everything is ready, then creates your public link.</p>
-            <a href="{{ url_for('portfolio.publish') }}">
-                Open Checklist <i class="fas fa-arrow-right"></i>
-            </a>
-        </div>
-
-        <div class="feature-card">
-            <div class="feature-icon green"><i class="fas fa-database"></i></div>
-            <h3>Saved Safely</h3>
-            <p>Everything is stored in a local SQLite database and kept after a restart.</p>
-            <a href="{{ next_url }}">
-                Continue <i class="fas fa-arrow-right"></i>
-            </a>
+        <div class="step-card">
+            <span class="step-num tint-mint">3</span>
+            <h3>Check &amp; share</h3>
+            <p>Publish when the checklist is green, then choose: public, private with a code, or hidden.</p>
+            <a href="{{ url_for('portfolio.publish') }}">Open checklist <i class="fas fa-arrow-right"></i></a>
         </div>
 
     </div>

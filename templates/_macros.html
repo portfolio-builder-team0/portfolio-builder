@@ -1,0 +1,35 @@
+{# Small template pieces shared by several pages. #}
+
+{# "Sara Al-Harbi" -> "SA" #}
+{% macro initials(name) -%}
+{{ (name or '?').split()[:2] | map('first') | join | upper }}
+{%- endmacro %}
+
+{# Shows whether the portfolio is a draft, public, private with a code, or hidden. #}
+{% macro status_badge(publication) -%}
+{% if not publication %}
+<span class="badge badge-peach"><i class="fas fa-pen"></i> Draft</span>
+{% elif publication.visibility == 'public' %}
+<span class="badge badge-mint"><i class="fas fa-globe"></i> Public</span>
+{% elif publication.visibility == 'code' %}
+<span class="badge badge-lavender"><i class="fas fa-key"></i> Private &middot; access code</span>
+{% else %}
+<span class="badge badge-sky"><i class="fas fa-eye-slash"></i> Hidden</span>
+{% endif %}
+{%- endmacro %}
+
+{# The error message shown under one form field. #}
+{% macro field_error(errors, name) -%}
+{% if errors.get(name) %}
+<p class="field-error" id="{{ name }}-error">
+    <i class="fas fa-circle-exclamation"></i> {{ errors[name] }}
+</p>
+{% endif %}
+{%- endmacro %}
+
+{# Colour and icon for the n-th project card, so the grid stays varied. #}
+{% set tints = ['peach', 'sky', 'mint', 'lavender'] %}
+{% set icons = ['fa-code', 'fa-laptop-code', 'fa-layer-group', 'fa-lightbulb'] %}
+{% macro project_tile(index) -%}
+<span class="tile tint-{{ tints[index % 4] }}"><i class="fas {{ icons[index % 4] }}"></i></span>
+{%- endmacro %}

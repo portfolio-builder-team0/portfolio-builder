@@ -176,9 +176,24 @@ def delete_project(conn, project_id):
 
 def get_publication(conn):
     row = conn.execute(
-        "SELECT public_slug, published_at FROM published_portfolios "
-        "WHERE profile_id = ?",
+        """
+        SELECT public_slug, visibility, access_code, published_at
+        FROM published_portfolios
+        WHERE profile_id = ?
+        """,
         (PROFILE_ID,),
+    ).fetchone()
+    return dict(row) if row else None
+
+
+def get_publication_by_slug(conn, public_slug):
+    row = conn.execute(
+        """
+        SELECT profile_id, public_slug, visibility, access_code, published_at
+        FROM published_portfolios
+        WHERE public_slug = ?
+        """,
+        (public_slug,),
     ).fetchone()
     return dict(row) if row else None
 
@@ -190,16 +205,20 @@ def insert_publication(conn, public_slug):
     )
 
 
+def update_visibility(conn, visibility, access_code):
+    cursor = conn.execute(
+        """
+        UPDATE published_portfolios
+        SET visibility = ?, access_code = ?
+        WHERE profile_id = ?
+        """,
+        (visibility, access_code, PROFILE_ID),
+    )
+    return cursor.rowcount
+
+
 def delete_publication(conn):
     cursor = conn.execute(
         "DELETE FROM published_portfolios WHERE profile_id = ?", (PROFILE_ID,)
     )
     return cursor.rowcount
-
-
-def get_profile_id_by_slug(conn, public_slug):
-    row = conn.execute(
-        "SELECT profile_id FROM published_portfolios WHERE public_slug = ?",
-        (public_slug,),
-    ).fetchone()
-    return row["profile_id"] if row else None

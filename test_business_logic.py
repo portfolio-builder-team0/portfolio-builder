@@ -144,6 +144,69 @@ def test_unpublish_stops_the_public_link():
     expect(logic.RuleViolation, logic.unpublish_portfolio)
 
 
+# ---------------------------------------------------------------- who can open the link
+
+def published_portfolio():
+    """A fresh database with a complete, published portfolio. Returns its slug."""
+    fresh_database()
+    logic.save_profile(PROFILE)
+    logic.add_project(PROJECT)
+    return logic.publish_portfolio()
+
+
+def test_new_publication_is_public():
+    slug = published_portfolio()
+    assert logic.get_overview()["publication"]["visibility"] == "public"
+    assert logic.get_public_portfolio(slug)["profile"]["full_name"] == "Sara Al-Harbi"
+
+
+def test_visibility_needs_a_published_portfolio():
+    fresh_database()
+    expect(logic.RuleViolation, logic.set_visibility, "code")
+
+
+def test_unknown_visibility_is_rejected():
+    published_portfolio()
+    expect(logic.RuleViolation, logic.set_visibility, "everyone")
+    assert logic.get_overview()["publication"]["visibility"] == "public"
+
+
+def test_private_link_needs_the_right_code():
+    slug = published_portfolio()
+    code = logic.set_visibility("code")["access_code"]
+    assert len(code) == 6
+
+    error = expect(logic.AccessCodeRequired, logic.get_public_portfolio, slug)
+    assert error.wrong is False                       # no code yet: ask for it
+    error = expect(logic.AccessCodeRequired, logic.get_public_portfolio, slug, "WRONG1")
+    assert error.wrong is True                        # rejected
+    typed = " " + code[:3].lower() + "-" + code[3:].lower() + " "
+    assert logic.get_public_portfolio(slug, typed)["projects"]  # accepted
+
+
+def test_new_code_replaces_the_old_one():
+    slug = published_portfolio()
+    old_code = logic.set_visibility("code")["access_code"]
+    new_code = logic.regenerate_access_code()
+    assert new_code != old_code
+    expect(logic.AccessCodeRequired, logic.get_public_portfolio, slug, old_code)
+    assert logic.get_public_portfolio(slug, new_code)
+
+
+def test_new_code_only_for_private_portfolios():
+    published_portfolio()
+    expect(logic.RuleViolation, logic.regenerate_access_code)
+
+
+def test_hidden_link_shows_nothing():
+    slug = published_portfolio()
+    logic.set_visibility("hidden")
+    expect(logic.PortfolioHidden, logic.get_public_portfolio, slug)
+
+    logic.set_visibility("public")  # the same link works again
+    assert logic.get_public_portfolio(slug)
+
+
 # ---------------------------------------------------------------- transactions
 
 def test_failed_transaction_is_rolled_back():
@@ -197,6 +260,7 @@ def test_changes_require_post():
     _, client = make_client()
     assert client.get("/projects/delete/1").status_code == 405
     assert client.get("/unpublish").status_code == 405
+    assert client.get("/publish/visibility").status_code == 405
 
 
 def test_user_content_is_escaped():
@@ -205,6 +269,30 @@ def test_user_content_is_escaped():
     page = client.get("/profile").get_data(as_text=True)
     assert "<script>alert(1)</script>" not in page
     assert "&lt;script&gt;" in page
+
+
+def test_private_link_routes():
+    _, client = make_client()
+    client.post("/profile", data=PROFILE)
+    client.post("/projects/add", data=PROJECT)
+    client.post("/publish")
+    client.post("/publish/visibility", data={"visibility": "code"})
+    publication = logic.get_overview()["publication"]
+    url = "/portfolio/" + publication["public_slug"]
+
+    page = client.get(url)
+    assert page.status_code == 200 and "Access code" in page.get_data(as_text=True)
+    assert "Sara Al-Harbi" not in page.get_data(as_text=True)  # nothing leaks
+
+    wrong = client.post(url, data={"access_code": "WRONG1"})
+    assert wrong.status_code == 403 and "not correct" in wrong.get_data(as_text=True)
+
+    right = client.post(url, data={"access_code": publication["access_code"]})
+    assert right.status_code == 200 and "Sara Al-Harbi" in right.get_data(as_text=True)
+
+    client.post("/publish/visibility", data={"visibility": "hidden"})
+    hidden = client.get(url)
+    assert hidden.status_code == 403 and "Sara Al-Harbi" not in hidden.get_data(as_text=True)
 
 
 def test_database_failure_shows_friendly_page():

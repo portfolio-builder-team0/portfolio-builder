@@ -1,95 +1,70 @@
 {% extends "base.html" %}
+{% import "_macros.html" as ui %}
 
 {% block title %}{{ profile.full_name }} | Portfolio{% endblock %}
 
 {# Visitors only see the portfolio, so the editing menu is replaced #}
 {% block navbar %}
-<header class="navbar public-navbar">
-    <div class="nav-container">
-        <span class="logo">
-            <i class="fas fa-briefcase"></i>
-            <span>{{ profile.full_name }}</span>
+<header class="site-header">
+    <nav class="nav-pill" aria-label="Portfolio">
+        <span class="brand">
+            <span class="avatar" style="width: 36px; height: 36px; min-width: 36px; font-size: 14px">{{ ui.initials(profile.full_name) }}</span>
+            {{ profile.full_name }}
         </span>
         <a href="mailto:{{ profile.email }}" class="btn btn-primary btn-small">
             <i class="fas fa-envelope"></i> Contact
         </a>
-    </div>
+    </nav>
 </header>
 {% endblock %}
 
 {% block content %}
 
-<!-- ================= INTRODUCTION ================= -->
-
 <section class="public-hero">
     <div class="public-hero-card">
-
-        <div class="profile-avatar"><i class="fas fa-user-circle"></i></div>
-
+        <span class="avatar avatar-large">{{ ui.initials(profile.full_name) }}</span>
         <h1>{{ profile.full_name }}</h1>
-
-        <div class="profile-major">
-            <i class="fas fa-graduation-cap"></i>
-            {{ profile.major }}
-        </div>
-
+        <span class="badge badge-lavender"><i class="fas fa-graduation-cap"></i> {{ profile.major }}</span>
         <p class="public-about">{{ profile.about }}</p>
-
-        <a href="mailto:{{ profile.email }}" class="profile-email">
+        <p class="profile-email">
             <i class="fas fa-envelope"></i>
-            <span>{{ profile.email }}</span>
-        </a>
-
+            <a href="mailto:{{ profile.email }}">{{ profile.email }}</a>
+        </p>
     </div>
 </section>
 
-
-<!-- ================= PROJECTS ================= -->
-
 <section class="projects-section">
 
-    <div class="section-heading">
+    <div class="section-title">
         <h2>Projects</h2>
         <p>{{ projects|length }} project{{ '' if projects|length == 1 else 's' }}</p>
     </div>
 
     <div class="projects-grid">
-
         {% for p in projects %}
         <article class="project-card">
-
             <div class="project-card-top">
-                <div class="project-icon"><i class="fas fa-code"></i></div>
-                <span class="badge badge-primary"><i class="fas fa-calendar"></i> {{ p.year }}</span>
+                {{ ui.project_tile(loop.index0) }}
+                <span class="badge badge-peach">{{ p.year }}</span>
             </div>
-
             <h3>{{ p.name }}</h3>
-
             <p>{{ p.description }}</p>
-
             {% if p.technologies %}
                 <ul class="tag-list">
-                    {% for tech in p.technologies.split(', ') %}
-                        <li>{{ tech }}</li>
-                    {% endfor %}
+                    {% for tech in p.technologies.split(', ') %}<li>{{ tech }}</li>{% endfor %}
                 </ul>
             {% endif %}
-
             {% if p.link %}
             <div class="project-actions">
-                <a href="{{ p.link }}" target="_blank" rel="noopener noreferrer"
-                   class="btn btn-outline btn-small">
-                    <i class="fas fa-arrow-up-right-from-square"></i>
-                    View Project
+                <a href="{{ p.link }}" target="_blank" rel="noopener noreferrer" class="btn btn-soft btn-small">
+                    <i class="fas fa-arrow-up-right-from-square"></i> View project
                 </a>
             </div>
             {% endif %}
-
         </article>
         {% else %}
             <p class="muted-text">No projects to show yet.</p>
         {% endfor %}
-
     </div>
 
 </section>
@@ -97,9 +72,9 @@
 {% endblock %}
 
 {% block footer %}
-<footer class="footer public-footer">
-    <div class="footer-bottom">
-        <p>Built with Portfolio Builder</p>
+<footer class="site-footer">
+    <div class="footer-bar" style="justify-content: center">
+        <span>Made with <b>portfoliobuilder</b></span>
     </div>
 </footer>
 {% endblock %}

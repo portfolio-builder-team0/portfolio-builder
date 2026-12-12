@@ -1,129 +1,176 @@
 {% extends "base.html" %}
+{% import "_macros.html" as ui %}
 
-{% block title %}Publish Portfolio | Portfolio Builder{% endblock %}
+{% block title %}Publish | Portfolio Builder{% endblock %}
 
 {% block content %}
 
-<!-- ================= PAGE BANNER ================= -->
-
-<section class="page-banner">
-    <div class="banner-container">
-        <div class="banner-icon"><i class="fas fa-rocket"></i></div>
-        <div>
-            <h1>Publish Portfolio</h1>
-            <p>Check that your portfolio is complete, then share it with one link.</p>
-        </div>
+<section class="page-hero">
+    <span class="page-icon"><i class="fas fa-rocket"></i></span>
+    <div>
+        <h1>Publish &amp; share</h1>
+        <p>Check that everything is ready, then choose who can open your link.</p>
     </div>
 </section>
 
 
-<!-- ================= PUBLISH CARD ================= -->
-
 <section class="publish-section">
-
     <div class="publish-card">
 
-        <div class="publish-icon">
-            <i class="fas {{ 'fa-globe' if publication else 'fa-clipboard-check' }}"></i>
-        </div>
+        <!-- =============== STATUS =============== -->
 
-        {% if publication %}
-            <h2>Your Portfolio Is Live</h2>
-            <span class="publish-status success-status">
-                <i class="fas fa-circle-check"></i> Published
-            </span>
-        {% elif ready %}
-            <h2>Ready to Publish</h2>
-            <span class="publish-status ready-status">
-                <i class="fas fa-circle-check"></i> All checks passed
-            </span>
-        {% else %}
-            <h2>Not Ready Yet</h2>
-            <span class="publish-status pending-status">
-                <i class="fas fa-hourglass-half"></i> {{ problems|length }} item{{ '' if problems|length == 1 else 's' }} to complete
-            </span>
-        {% endif %}
+        <div class="publish-head">
+            {% if publication %}
+                <span class="big-icon tint-mint"><i class="fas fa-globe"></i></span>
+                <h2>Your portfolio is published</h2>
+                {{ ui.status_badge(publication) }}
+            {% elif ready %}
+                <span class="big-icon tint-lavender"><i class="fas fa-clipboard-check"></i></span>
+                <h2>Ready to publish</h2>
+                <span class="badge badge-mint"><i class="fas fa-circle-check"></i> All checks passed</span>
+            {% else %}
+                <span class="big-icon tint-peach"><i class="fas fa-hourglass-half"></i></span>
+                <h2>Not ready yet</h2>
+                <span class="badge badge-peach">{{ problems|length }} item{{ '' if problems|length == 1 else 's' }} to complete</span>
+            {% endif %}
+        </div>
 
 
         <!-- =============== CHECKLIST =============== -->
 
-        <div class="publish-checklist">
-
-            <h3>Publishing Checklist</h3>
-
-            <div class="check-item">
-                {% if profile %}
-                    <i class="fas fa-circle-check check-success"></i>
-                    <span>Personal profile is complete</span>
-                {% else %}
-                    <i class="fas fa-circle-xmark check-error"></i>
-                    <span>Personal profile is missing</span>
-                    <a href="{{ url_for('profile.profile') }}">Complete profile</a>
-                {% endif %}
+        <div class="publish-block">
+            <h3>Publishing checklist</h3>
+            <div class="checklist">
+                <div class="check-item">
+                    {% if profile %}
+                        <i class="fas fa-circle-check" aria-hidden="true"></i> Personal profile is complete
+                    {% else %}
+                        <i class="fas fa-circle-xmark" aria-hidden="true"></i> Personal profile is missing
+                        <a href="{{ url_for('profile.profile') }}">Complete profile</a>
+                    {% endif %}
+                </div>
+                <div class="check-item">
+                    {% if projects %}
+                        <i class="fas fa-circle-check" aria-hidden="true"></i>
+                        {{ projects|length }} project{{ '' if projects|length == 1 else 's' }} added
+                        <a href="{{ url_for('projects.projects') }}">Manage projects</a>
+                    {% else %}
+                        <i class="fas fa-circle-xmark" aria-hidden="true"></i> At least one project is required
+                        <a href="{{ url_for('projects.projects') }}">Add a project</a>
+                    {% endif %}
+                </div>
             </div>
-
-            <div class="check-item">
-                {% if projects %}
-                    <i class="fas fa-circle-check check-success"></i>
-                    <span>{{ projects|length }} project{{ '' if projects|length == 1 else 's' }} added</span>
-                    <a href="{{ url_for('projects.projects') }}">Manage projects</a>
-                {% else %}
-                    <i class="fas fa-circle-xmark check-error"></i>
-                    <span>At least one project is required</span>
-                    <a href="{{ url_for('projects.projects') }}">Add a project</a>
-                {% endif %}
-            </div>
-
         </div>
 
-
-        <!-- =============== ACTIONS =============== -->
 
         {% if publication %}
 
             {% set public_url = url_for('portfolio.public_portfolio', public_slug=publication.public_slug, _external=True) %}
 
-            <div class="public-link-box">
-                <label for="publicLink">Your public link</label>
-                <div class="public-link-row">
+            <!-- =============== LINK =============== -->
+
+            <div class="publish-block">
+                <h3><label for="publicLink">Your link</label></h3>
+                <div class="copy-row">
                     <input type="text" id="publicLink" value="{{ public_url }}" readonly>
                     <button type="button" class="btn btn-outline btn-small" data-copy-target="publicLink">
                         <i class="fas fa-copy"></i> Copy
                     </button>
                 </div>
-                <small>Published on {{ publication.published_at }} (UTC). Changes to your profile and projects appear on this page automatically.</small>
             </div>
 
-            <div class="publish-actions">
-                <a href="{{ public_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-primary">
-                    <i class="fas fa-eye"></i>
-                    View Public Portfolio
-                </a>
 
+            <!-- =============== WHO CAN OPEN IT =============== -->
+
+            <div class="publish-block">
+                <h3>Who can open the link?</h3>
+
+                <form method="POST" action="{{ url_for('portfolio.change_visibility') }}">
+                    <div class="visibility-options">
+
+                        <label class="vis-option">
+                            <input type="radio" name="visibility" value="public"
+                                   {{ 'checked' if publication.visibility == 'public' }}>
+                            <span class="tile tint-mint"><i class="fas fa-globe"></i></span>
+                            <strong>Public</strong>
+                            <small>Anyone who has the link can open it.</small>
+                        </label>
+
+                        <label class="vis-option">
+                            <input type="radio" name="visibility" value="code"
+                                   {{ 'checked' if publication.visibility == 'code' }}>
+                            <span class="tile tint-lavender"><i class="fas fa-key"></i></span>
+                            <strong>Private with a code</strong>
+                            <small>Only people you give the access code to.</small>
+                        </label>
+
+                        <label class="vis-option">
+                            <input type="radio" name="visibility" value="hidden"
+                                   {{ 'checked' if publication.visibility == 'hidden' }}>
+                            <span class="tile tint-sky"><i class="fas fa-eye-slash"></i></span>
+                            <strong>Hidden</strong>
+                            <small>The link is kept, but nobody can open it for now.</small>
+                        </label>
+
+                    </div>
+
+                    <div class="form-buttons">
+                        <button type="submit" class="btn btn-primary">
+                            <i class="fas fa-check"></i> Save choice
+                        </button>
+                    </div>
+                </form>
+
+                {% if publication.visibility == 'code' %}
+                    <div class="code-panel">
+                        <label for="accessCode"><strong>Access code</strong></label>
+                        <div class="copy-row" style="margin-top: 10px">
+                            <input type="text" id="accessCode" class="code-value" value="{{ publication.access_code }}" readonly>
+                            <button type="button" class="btn btn-outline btn-small" data-copy-target="accessCode">
+                                <i class="fas fa-copy"></i> Copy
+                            </button>
+                            <form method="POST" action="{{ url_for('portfolio.new_access_code') }}"
+                                  data-confirm="Create a new code? The current code will stop working.">
+                                <button type="submit" class="btn btn-soft btn-small">
+                                    <i class="fas fa-rotate"></i> New code
+                                </button>
+                            </form>
+                        </div>
+                        <p>Send the link and this code to the people you choose. Visitors without the code see nothing of your portfolio.</p>
+                    </div>
+                {% endif %}
+            </div>
+
+
+            <!-- =============== ACTIONS =============== -->
+
+            <div class="publish-actions">
+                <a href="{{ public_url }}" target="_blank" rel="noopener noreferrer" class="btn btn-light btn-outline">
+                    <i class="fas fa-arrow-up-right-from-square"></i> Open my link
+                </a>
                 <form method="POST" action="{{ url_for('portfolio.unpublish') }}"
-                      data-confirm="Unpublish your portfolio? The current public link will stop working.">
-                    <button type="submit" class="btn btn-outline">
-                        <i class="fas fa-eye-slash"></i>
-                        Unpublish
+                      data-confirm="Unpublish your portfolio? The link will be deleted and stop working.">
+                    <button type="submit" class="btn btn-danger">
+                        <i class="fas fa-trash"></i> Unpublish &amp; delete link
                     </button>
                 </form>
             </div>
 
         {% else %}
 
-            {# The button is always shown so the checklist rules can be demonstrated:
+            {# The button is always shown so the rule can be demonstrated:
                the server accepts the request only when every check has passed. #}
-            <form method="POST" action="{{ url_for('portfolio.publish_post') }}">
-                <button type="submit" class="btn btn-primary publish-button">
-                    <i class="fas fa-rocket"></i>
-                    Publish My Portfolio
-                </button>
-            </form>
+            <div class="publish-actions">
+                <form method="POST" action="{{ url_for('portfolio.publish_post') }}">
+                    <button type="submit" class="btn btn-primary btn-large">
+                        <i class="fas fa-rocket"></i> Publish my portfolio
+                    </button>
+                </form>
+            </div>
 
         {% endif %}
 
     </div>
-
 </section>
 
 {% endblock %}
