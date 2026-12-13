@@ -317,8 +317,3 @@ Portfolio_Builder/
 ```
 
 ---
-
-## 14. Team
-
-See [TEAM_STATEMENT.md](TEAM_STATEMENT.md) for names, IDs, contributions and the
-AI-assistance acknowledgement.
