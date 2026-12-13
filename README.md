@@ -57,8 +57,8 @@ The app has one owner and runs locally.
 
 * **Python 3.11** (tested). Also tested with Python 3.13.
 * The packages in `requirements.txt` (Flask 3.1.3, tested).
-* No internet connection is needed to run the app. The icons (Font Awesome Free) and
-  the font (Plus Jakarta Sans) are stored in `static/vendor/` with their licences.
+* No internet connection is needed to run the app. The icons (Font Awesome Free) are
+  stored in `static/vendor/` with their licence.
 
 ---
 
@@ -309,10 +309,9 @@ Portfolio_Builder/
 ├── test_validation.py     validation checks
 ├── test_business_logic.py rules, transactions and routes checks
 ├── requirements.txt
-├── templates/             base.html, _macros.html, home, profile, projects,
-│                          add_project, publish, public_portfolio,
-│                          portfolio_private, error
-├── static/                css/, js/, vendor/ (icons and font, stored locally)
+├── templates/             base.html, home, profile, projects, add_project,
+│                          publish, public_portfolio, portfolio_private, error
+├── static/                css/, js/, vendor/fontawesome/ (icons stored locally)
 ├── docs/                  architecture.png, data_model.png
 └── TEAM_STATEMENT.md      team members and contributions
 ```

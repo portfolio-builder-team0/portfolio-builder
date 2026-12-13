@@ -1,33 +1,35 @@
 {% extends "base.html" %}
 
-{% block title %}Private portfolio | Portfolio Builder{% endblock %}
+{% block title %}Private Portfolio | Portfolio Builder{% endblock %}
 
-{# Visitors must not see the editing menu here either #}
+{# Visitors must not see the editing menu here #}
 {% block navbar %}
-<header class="site-header">
-    <nav class="nav-pill" aria-label="Portfolio">
-        <span class="brand">
-            <span class="brand-mark"><i class="fas fa-briefcase"></i></span>
-            <span>portfolio<span class="brand-accent">builder</span></span>
+<header class="navbar public-navbar">
+    <div class="nav-container">
+        <span class="logo">
+            <i class="fas fa-briefcase"></i>
+            <span>Portfolio <b>Builder</b></span>
         </span>
-    </nav>
+    </div>
 </header>
 {% endblock %}
 
 {% block content %}
 
-<section class="center-card">
-    <div class="card-inner">
+<section class="publish-section private-section">
+
+    <div class="publish-card">
 
         {% if mode == 'code' %}
 
-            <span class="big-icon tint-lavender"><i class="fas fa-lock"></i></span>
-            <h1>This portfolio is private</h1>
+            <div class="publish-icon"><i class="fas fa-lock"></i></div>
+            <h2>This Portfolio Is Private</h2>
             <p>Enter the access code you received from the owner.</p>
 
             {# POST keeps the code out of the address bar and browser history #}
             <form method="POST" action="{{ url_for('portfolio.public_portfolio', public_slug=public_slug) }}"
-                  style="margin-top: 24px; text-align: left" novalidate>
+                  class="access-form" novalidate>
+
                 <div class="form-group {{ 'has-error' if wrong_code }}">
                     <label for="access_code">Access code</label>
                     <div class="input-icon">
@@ -39,28 +41,32 @@
                         <p class="field-error"><i class="fas fa-circle-exclamation"></i> That code is not correct. Check it and try again.</p>
                     {% endif %}
                 </div>
-                <button type="submit" class="btn btn-primary" style="width: 100%">
-                    <i class="fas fa-unlock"></i> Open portfolio
+
+                <button type="submit" class="btn btn-primary publish-button">
+                    <i class="fas fa-unlock"></i>
+                    Open Portfolio
                 </button>
+
             </form>
 
         {% else %}
 
-            <span class="big-icon tint-sky"><i class="fas fa-eye-slash"></i></span>
-            <h1>This portfolio is private right now</h1>
+            <div class="publish-icon"><i class="fas fa-eye-slash"></i></div>
+            <h2>This Portfolio Is Private Right Now</h2>
             <p>The owner has hidden it. If you were given this link, ask them to make it visible again.</p>
 
         {% endif %}
 
     </div>
+
 </section>
 
 {% endblock %}
 
 {% block footer %}
-<footer class="site-footer">
-    <div class="footer-bar" style="justify-content: center">
-        <span>Made with <b>portfoliobuilder</b></span>
+<footer class="footer public-footer">
+    <div class="footer-bottom">
+        <p>Built with Portfolio Builder &middot; Group C3</p>
     </div>
 </footer>
 {% endblock %}

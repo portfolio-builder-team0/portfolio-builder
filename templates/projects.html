@@ -1,107 +1,148 @@
 {% extends "base.html" %}
-{% import "_macros.html" as ui %}
 
 {% block title %}Projects | Portfolio Builder{% endblock %}
 
 {% block content %}
 
-<section class="page-hero">
-    <span class="page-icon"><i class="fas fa-folder-open"></i></span>
-    <div>
-        <h1>My projects</h1>
-        <p>Add, edit and manage the work you want to show.</p>
+<!-- ================= PAGE BANNER ================= -->
+
+<section class="page-banner">
+    <div class="banner-container">
+        <div class="banner-icon"><i class="fas fa-folder"></i></div>
+        <div>
+            <h1>My Projects</h1>
+            <p>Add, edit and manage your projects.</p>
+        </div>
     </div>
 </section>
 
 
+<!-- ================= PROJECTS SECTION ================= -->
+
 <section class="projects-section">
 
     <div class="section-top">
+
         <div>
-            <h2>All projects</h2>
+            <h2>All Projects</h2>
             <p>
                 You have {{ projects|length }} project{{ '' if projects|length == 1 else 's' }}.
-                {% if publication %}{{ ui.status_badge(publication) }}{% endif %}
+                {% if publication %}
+                    {% if publication.visibility == 'public' %}
+                        <span class="badge badge-success"><i class="fas fa-globe"></i> Public</span>
+                    {% elif publication.visibility == 'code' %}
+                        <span class="badge badge-primary"><i class="fas fa-key"></i> Private with code</span>
+                    {% else %}
+                        <span class="badge badge-danger"><i class="fas fa-eye-slash"></i> Hidden</span>
+                    {% endif %}
+                {% endif %}
             </p>
         </div>
 
         {% if profile %}
             <a href="{{ url_for('projects.add_new_project') }}" class="btn btn-primary">
-                <i class="fas fa-plus"></i> Add project
+                <i class="fas fa-plus"></i>
+                Add Project
             </a>
         {% endif %}
+
     </div>
 
     {% if publication and projects|length == 1 %}
         <p class="info-note">
             <i class="fas fa-circle-info"></i>
             Your portfolio is published, so it must keep at least one project.
-            To delete this one, add another project first or unpublish the portfolio.
+            To delete this project, add another one first or unpublish the portfolio.
         </p>
     {% endif %}
 
 
     {% if not profile %}
 
+        <!-- =============== NO PROFILE YET =============== -->
+
         <div class="empty-state">
-            <span class="tile tint-lavender"><i class="fas fa-user-plus"></i></span>
-            <h2>Create your profile first</h2>
+            <div class="empty-icon"><i class="fas fa-user-plus"></i></div>
+            <h2>Create Your Profile First</h2>
             <p>Every project belongs to a profile, so start by adding your information.</p>
-            <a href="{{ url_for('profile.profile') }}" class="btn btn-primary">Create profile</a>
+            <a href="{{ url_for('profile.profile') }}" class="btn btn-primary">
+                <i class="fas fa-user"></i>
+                Create Profile
+            </a>
         </div>
 
     {% elif projects %}
 
+        <!-- =============== PROJECTS GRID =============== -->
+
         <div class="projects-grid">
+
             {% for p in projects %}
+
             <article class="project-card">
 
                 <div class="project-card-top">
-                    {{ ui.project_tile(loop.index0) }}
-                    <span class="badge badge-peach">{{ p.year }}</span>
+                    <div class="project-icon"><i class="fas fa-code"></i></div>
+                    <span class="badge badge-primary"><i class="fas fa-calendar"></i> {{ p.year }}</span>
                 </div>
 
                 <h3>{{ p.name }}</h3>
+
                 <p>{{ p.description }}</p>
 
                 {% if p.technologies %}
                     <ul class="tag-list">
-                        {% for tech in p.technologies.split(', ') %}<li>{{ tech }}</li>{% endfor %}
+                        {% for tech in p.technologies.split(', ') %}
+                            <li>{{ tech }}</li>
+                        {% endfor %}
                     </ul>
                 {% endif %}
 
                 <div class="project-actions">
+
                     {% if p.link %}
-                    <a href="{{ p.link }}" target="_blank" rel="noopener noreferrer" class="btn btn-outline btn-small">
-                        <i class="fas fa-link"></i> Visit
+                    <a href="{{ p.link }}" target="_blank" rel="noopener noreferrer"
+                       class="btn btn-outline btn-small">
+                        <i class="fas fa-link"></i>
+                        Visit
                     </a>
                     {% endif %}
 
-                    <a href="{{ url_for('projects.edit_project', project_id=p.id) }}" class="btn btn-soft btn-small">
-                        <i class="fas fa-pen"></i> Edit
+                    <a href="{{ url_for('projects.edit_project', project_id=p.id) }}"
+                       class="btn btn-primary btn-small">
+                        <i class="fas fa-edit"></i>
+                        Edit
                     </a>
 
                     {# Deleting changes data, so it uses POST and asks for confirmation #}
-                    <form method="POST" action="{{ url_for('projects.delete_project', project_id=p.id) }}"
+                    <form method="POST"
+                          action="{{ url_for('projects.delete_project', project_id=p.id) }}"
                           data-confirm="Delete the project &quot;{{ p.name }}&quot;? This cannot be undone.">
                         <button type="submit" class="btn btn-danger btn-small">
-                            <i class="fas fa-trash"></i> Delete
+                            <i class="fas fa-trash"></i>
+                            Delete
                         </button>
                     </form>
+
                 </div>
 
             </article>
+
             {% endfor %}
+
         </div>
 
     {% else %}
 
+        <!-- =============== EMPTY STATE =============== -->
+
         <div class="empty-state">
-            <span class="tile tint-peach"><i class="fas fa-folder-plus"></i></span>
-            <h2>No projects yet</h2>
+            <div class="empty-icon"><i class="fas fa-folder-open"></i></div>
+            <h2>No Projects Yet</h2>
             <p>Start by adding your first project.</p>
             <a href="{{ url_for('projects.add_new_project') }}" class="btn btn-primary">
-                <i class="fas fa-plus"></i> Add your first project
+                <i class="fas fa-plus"></i>
+                Add Your First Project
             </a>
         </div>
 

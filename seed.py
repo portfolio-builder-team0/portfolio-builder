@@ -14,9 +14,9 @@ import database
 from config import Config
 
 SAMPLE_PROFILE = {
-    "full_name": "Sara Al-Harbi",
+    "full_name": "Mohammed Almailki",
     "major": "Computer Science",
-    "email": "sara.alharbi@example.com",
+    "email": "mohammed.almailki@example.com",
     "about": (
         "Final-year computer science student who enjoys building web and "
         "desktop applications with Python. Interested in databases, clean "

@@ -4,20 +4,21 @@
 
 {% block content %}
 
-<section class="center-card">
-    <div class="card-inner">
+<section class="publish-section">
+    <div class="publish-card error-card">
 
-        <span class="big-icon {{ 'tint-sky' if code == 404 else 'tint-rose' }}">
+        <div class="publish-icon error-icon">
             <i class="fas {{ 'fa-magnifying-glass' if code == 404 else 'fa-triangle-exclamation' }}"></i>
-        </span>
+        </div>
 
         <p class="error-code">Error {{ code }}</p>
-        <h1>{{ title }}</h1>
+        <h2>{{ title }}</h2>
         <p>{{ message }}</p>
 
         <div class="publish-actions">
             <a href="{{ url_for('portfolio.home') }}" class="btn btn-primary">
-                <i class="fas fa-house"></i> Back to home
+                <i class="fas fa-home"></i>
+                Back to Home
             </a>
         </div>
 
